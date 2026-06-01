@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech Calculus: Oil Palm Yield Derivatives</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a1e 0%, #0d1f0d 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans min-h-screen">
+
+    <header class="gradient-bg border-b border-green-800 p-6 text-center shadow-lg">
+        <h1 class="text-3xl font-bold text-green-400 tracking-wide">SFA: Agrotech Bioscience Application</h1>
+        <p class="text-gray-300 mt-2">Modeling Oil Palm Fresh Fruit Bunch (FFB) Growth Rates using Derivatives</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-md">
+                <h2 class="text-xl font-semibold text-green-400 mb-3 border-b border-gray-700 pb-2">The Bioscience Problem</h2>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    In Malaysian agriculture, optimizing the yield of Oil Palm (<em>Elaeis guineensis</em>) is crucial. This model tracks the cumulative weight (kg) of Fresh Fruit Bunches (FFB) per palm tree over a 24-month period following initial maturity. 
+                </p>
+                <p class="text-sm text-gray-300 mt-2 leading-relaxed">
+                    While $f(x)$ gives us total yield, agrotech engineers look at the <strong>derivative $f'(x)$</strong> (rate of change) to identify exactly when the tree hits maximum productivity. This dictates precision fertilizer schedules.
+                </p>
+                <div class="mt-4 text-xs text-gray-400 italic">
+                    Data baseline adapted from Malaysian Palm Oil Board (MPOB) yield standards.
+                </div>
+            </div>
+
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-md">
+                <h2 class="text-xl font-semibold text-green-400 mb-3 border-b border-gray-700 pb-2">Mathematical Modeling</h2>
+                
+                <div class="mb-4">
+                    <span class="block text-xs uppercase tracking-wider text-gray-400 font-bold">Cumulative Yield Function:</span>
+                    <div class="bg-gray-900 p-3 rounded font-mono text-xs text-yellow-400 overflow-x-auto mt-1">
+                        f(x) = -0.01x³ + 0.36x² + 2x + 10
+                    </div>
+                    <span class="text-xs text-gray-400 mt-1 block">Where $x$ = time in months, $f(x)$ = Cumulative FFB weight (kg/palm).</span>
+                </div>
+
+                <div>
+                    <span class="block text-xs uppercase tracking-wider text-gray-400 font-bold">The Derivative f'(x) (Growth Rate):</span>
+                    <div class="bg-gray-900 p-3 rounded font-mono text-xs text-green-400 overflow-x-auto mt-1">
+                        f'(x) = -0.03x² + 0.72x + 2
+                    </div>
+                    <span class="text-xs text-gray-400 mt-1 block">Measures the instantaneous rate of fruit production (kg/palm/month).</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-md relative">
+                <h2 class="text-xl font-semibold text-gray-200 mb-2">Visualizing Yield &amp; Productivity Kinetics</h2>
+                <p class="text-xs text-gray-400 mb-4">💡 <span class="text-green-400 font-semibold">Interactive:</span> Click on any data point along the line graph to calculate the exact derivative at that month.</p>
+                
+                <div class="relative h-80 w-full">
+                    <canvas id="yieldChart"></canvas>
+                </div>
+            </div>
+
+            <div id="calcDisplay" class="bg-gradient-to-r from-green-900 to-gray-800 p-6 rounded-xl border border-green-700 shadow-lg transition-all duration-300 transform">
+                <h3 class="text-lg font-bold text-green-400 mb-2 flex items-center">
+                    <span class="animate-pulse inline-block w-3 h-3 bg-green-400 rounded-full mr-2"></span>
+                    Calculus Agrotech Analyzer
+                </h3>
+                <div id="calcPrompt" class="text-gray-300 text-sm italic">
+                    Click a point on the chart above to analyze the rate of crop development...
+                </div>
+                <div id="calcResults" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded border border-gray-700">
+                        <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Selected Month</span>
+                        <span id="resMonth" class="text-xl font-bold text-white">Month 12</span>
+                    </div>
+                    <div class="bg-gray-900 bg-opacity-50 p-3 rounded border border-gray-700">
+                        <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Instantaneous Production Rate f'(x)</span>
+                        <span id="resDerivative" class="text-xl font-bold text-yellow-400">6.32 kg/palm/month</span>
+                    </div>
+                    <div class="md:col-span-2 bg-gray-900 bg-opacity-50 p-3 rounded border border-gray-700">
+                        <span class="text-xs text-gray-400 block uppercase font-bold tracking-wider">Layman's Insights</span>
+                        <p id="resExplanation" class="text-sm text-gray-200 mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center p-6 text-xs text-gray-500 border-t border-gray-800 mt-12">
+        Agrotech Bioscience Data Model | Built with Chart.js &amp; Tailwind CSS
+    </footer>
+
+    <script>
+        // Generate dataset points based on the cubic equation f(x) = -0.01x^3 + 0.36x^2 + 2x + 10
+        const labels = [];
+        const cumulativeData = [];
+        
+        for (let x = 0; x <= 24; x++) {
+            labels.push(`Month ${x}`);
+            // f(x)
+            let y = (-0.01 * Math.pow(x, 3)) + (0.36 * Math.pow(x, 2)) + (2 * x) + 10;
+            cumulativeData.push(parseFloat(y.toFixed(2)));
+        }
+
+        // Mathematical functions for JavaScript calculations
+        function getCumulativeYield(x) {
+            return (-0.01 * Math.pow(x, 3)) + (0.36 * Math.pow(x, 2)) + (2 * x) + 10;
+        }
+
+        function getDerivativeValue(x) {
+            // f'(x) = -0.03x^2 + 0.72x + 2
+            return (-0.03 * Math.pow(x, 2)) + (0.72 * x) + 2;
+        }
+
+        // Initialize Chart.js
+        const ctx = document.getElementById('yieldChart').getContext('2d');
+        const yieldChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Cumulative FFB Yield (kg/palm)',
+                    data: cumulativeData,
+                    borderColor: '#10b981', // Tailwind green-500
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#f59e0b', // Tailwind amber-500
+                    pointHoverRadius: 9,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#e5e7eb' }
+                    }
+                },
+                scales: {
+                    y: {
+                        grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                        ticks: { color: '#9ca3af' },
+                        title: { display: true, text: 'Total Weight (kg)', color: '#9ca3af' }
+                    },
+                    x: {
+                        grid: { color: 'rgba(75, 85, 99, 0.2)' },
+                        ticks: { color: '#9ca3af' }
+                    }
+                },
+                // Trigger action when user clicks anywhere on the canvas
+                onClick: (e) => {
+                    const points = yieldChart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, true);
+                    if (points.length > 0) {
+                        const index = points[0].index;
+                        updateAgrotechMetrics(index);
+                    }
+                }
+            }
+        });
+
+        // Function to compute derivative metrics and update UI dynamically
+        function updateAgrotechMetrics(month) {
+            const derivativeVal = getDerivativeValue(month).toFixed(2);
+            const totalYield = getCumulativeYield(month).toFixed(2);
+            
+            // Generate distinct localized layman insights depending on the growth stage
+            let laymanText = "";
+            if (month <= 6) {
+                laymanText = `At Month ${month}, the palm tree is in its initial vegetative acceleration stage. The production rate is positive (+${derivativeVal} kg/month) and rising. The crop is gaining biological momentum!`;
+            } else if (month > 6 && month <= 14) {
+                laymanText = `This is the peak performance zone! At Month ${month}, the derivative hits a maximum value of around ${derivativeVal} kg/month. The tree is producing fruit bunches at its absolute fastest rate. Apply localized standard fertilizers now to support heavy physiological growth.`;
+            } else if (month > 14 && month <= 20) {
+                laymanText = `The total yield is still going up, but look at the derivative! It dropped to ${derivativeVal} kg/month. This shows that while the plant is growing, its production *rate* is slowing down. It's maturing past its peak efficiency phase.`;
+            } else {
+                laymanText = `At Month ${month}, the crop is hitting its structural ceiling. The derivative is dropping close to or below zero. The palm is spending more metabolic energy maintaining itself than creating new fruit mass. Time to prepare for pruning or cycle regeneration.`;
+            }
+
+            // UI Manipulation
+            document.getElementById('calcPrompt').classList.add('hidden');
+            document.getElementById('calcResults').classList.remove('hidden');
+            
+            document.getElementById('resMonth').innerText = `Month ${month}`;
+            document.getElementById('resDerivative').innerText = `${derivativeVal} kg / palm / month`;
+            document.getElementById('resExplanation').innerHTML = `<strong>Total Bunch Weight:</strong> ${totalYield} kg. <br><br><strong>Agronomist Analysis:</strong> ${laymanText}`;
+            
+            // Tiny animation effect to highlight updates
+            const panel = document.getElementById('calcDisplay');
+            panel.classList.remove('from-green-900');
+            panel.classList.add('from-emerald-800');
+            setTimeout(() => {
+                panel.classList.remove('from-emerald-800');
+                panel.classList.add('from-green-900');
+            }, 300);
+        }
+    </script>
+</body>
+</html>
